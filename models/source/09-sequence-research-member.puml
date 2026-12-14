@@ -1,0 +1,33 @@
+@startuml
+skinparam defaultFontName "DejaVu Sans"
+skinparam sequence {
+ ArrowColor #246A9D
+ ParticipantBorderColor #2A6496
+ ParticipantBackgroundColor #EBF4FF
+}
+title SEQUENCE • UC13 Включить преподавателя в научный проект
+actor "Зав. кафедрой" as Head
+participant "ui:ConsoleUI" as UI
+participant "service:UniversityService" as S
+participant "projects:ResearchProjectRepository" as P
+participant "teachers:TeacherRepository" as T
+participant "participants:ParticipationRepository" as R
+Head -> UI : addProjectParticipant()
+Head -> UI : ввод projectId, teacherId
+UI -> S : addProjectParticipant(projectId,teacherId)
+S -> P : findById(projectId)
+P --> S : Optional<ResearchProject>
+S -> T : findById(teacherId)
+T --> S : Optional<Teacher>
+S -> R : findByProjectId(projectId)
+R --> S : List<ProjectParticipation>
+alt проект и преподаватель существуют, кафедра одна, нет дубля
+ S -> R : create(projectId,teacherId,MEMBER)
+ R --> S : ProjectParticipation
+ S --> UI : ProjectParticipation
+ UI --> Head : ID участия и роль MEMBER
+else ошибка
+ S --> UI : IllegalArgumentException
+ UI --> Head : сообщение об ошибке
+end
+@enduml

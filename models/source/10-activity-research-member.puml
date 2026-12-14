@@ -1,0 +1,28 @@
+@startuml
+skinparam defaultFontName "DejaVu Sans"
+skinparam activity {
+ BackgroundColor #EBF5FD
+ BorderColor #2C6195
+ DiamondBackgroundColor #FFF1CF
+}
+title ACTIVITY • UC13 Включить участника в научный проект
+start
+:Зав. кафедрой выбирает научный проект;
+:Вводит projectId и teacherId;
+if (Есть научный проект и преподаватель?) then (да)
+ if (Преподаватель относится к кафедре проекта?) then (да)
+  if (Уже существует участие?) then (нет)
+   :Создать ProjectParticipation;
+   :Назначить роль MEMBER;
+   :Показать ID участия;
+  else (да)
+   :Сообщение о дубликате;
+  endif
+ else (нет)
+  :Отклонить преподавателя другой кафедры;
+ endif
+else (нет)
+ :Сообщить об отсутствующей записи;
+endif
+stop
+@enduml

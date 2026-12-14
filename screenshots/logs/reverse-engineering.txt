@@ -1,0 +1,1 @@
+Java → UML: 20 типов, 22 зависимостей; файл models/reverse-engineered/reverse-from-java.puml

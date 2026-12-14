@@ -1,0 +1,33 @@
+@startuml
+skinparam defaultFontName "DejaVu Sans"
+skinparam sequence {
+ ArrowColor #246A9D
+ ParticipantBorderColor #2A6496
+ ParticipantBackgroundColor #EBF4FF
+}
+title SEQUENCE • UC12 Зарегистрировать научный проект
+actor "Зав. кафедрой" as Head
+participant "ui:ConsoleUI" as UI
+participant "service:UniversityService" as S
+participant "teachers:TeacherRepository" as T
+participant "projects:ResearchProjectRepository" as P
+participant "participants:ParticipationRepository" as R
+Head -> UI : addResearchProject()
+Head -> UI : ввод code, title, leaderTeacherId
+UI -> S : addResearchProject(code,title,leaderTeacherId)
+S -> T : findById(leaderTeacherId)
+T --> S : Optional<Teacher>
+S -> P : findAll()
+P --> S : List<ResearchProject>
+alt руководитель существует, код уникален
+ S -> P : create(code,title,department,leaderTeacherId)
+ P --> S : ResearchProject
+ S -> R : create(projectId,leaderId,LEADER)
+ R --> S : ProjectParticipation
+ S --> UI : ResearchProject
+ UI --> Head : код и ID проекта
+else ошибка
+ S --> UI : IllegalArgumentException
+ UI --> Head : сообщение об ошибке
+end
+@enduml

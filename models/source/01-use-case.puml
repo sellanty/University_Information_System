@@ -1,0 +1,56 @@
+@startuml
+left to right direction
+skinparam defaultFontName "DejaVu Sans"
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #E9F1FF
+  BorderColor #295EAC
+  ArrowColor #355D8C
+}
+title UC • Университетская информационная система (НПС): 16 прецедентов
+actor "Методист кафедры" as Methodist
+actor "Заведующий кафедрой" as Head
+actor "Преподаватель" as Teacher
+rectangle "Университетская информационная система" {
+  usecase "UC01\nПросмотреть преподавателей" as UC01
+  usecase "UC02\nЗарегистрировать преподавателя" as UC02
+  usecase "UC03\nИзменить данные преподавателя" as UC03
+  usecase "UC04\nПросмотреть дисциплины" as UC04
+  usecase "UC05\nДобавить дисциплину" as UC05
+  usecase "UC06\nНазначить учебную нагрузку" as UC06
+  usecase "UC07\nПросмотреть свою нагрузку" as UC07
+  usecase "UC08\nСогласовать назначение" as UC08
+  usecase "UC09\nОтметить выполнение" as UC09
+  usecase "UC10\nОтменить назначение" as UC10
+  usecase "UC11\nСформировать отчёт кафедры" as UC11
+  usecase "UC12\nЗарегистрировать научный проект" as UC12
+  usecase "UC13\nВключить участника в проект" as UC13
+  usecase "UC14\nПросмотреть научные проекты" as UC14
+  usecase "UC15\nПросмотреть свои проекты" as UC15
+  usecase "UC16\nСформировать научный отчёт" as UC16
+}
+Methodist --> UC01
+Methodist --> UC02
+Methodist --> UC03
+Methodist --> UC04
+Methodist --> UC05
+Methodist --> UC06
+Methodist --> UC11
+Methodist --> UC14
+Head --> UC08
+Head --> UC10
+Head --> UC11
+Head --> UC12
+Head --> UC13
+Head --> UC14
+Head --> UC16
+Teacher --> UC07
+Teacher --> UC09
+Teacher --> UC14
+Teacher --> UC15
+note bottom of UC06
+  Цель пользователя: распределить часы.
+  Алгоритм проверки описан в Activity,
+  а не в Use Case.
+end note
+@enduml

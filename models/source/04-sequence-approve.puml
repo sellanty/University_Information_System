@@ -1,0 +1,28 @@
+@startuml
+skinparam defaultFontName "DejaVu Sans"
+skinparam sequence {
+ ArrowColor #246A9D
+ ParticipantBorderColor #2A6496
+ ParticipantBackgroundColor #EBF4FF
+}
+title SEQUENCE • UC08 Согласовать назначение
+actor "Зав. кафедрой" as Head
+participant "ui:ConsoleUI" as UI
+participant "service:UniversityService" as Service
+participant "repo:AssignmentRepository" as Repo
+participant "assignment:TeachingAssignment" as Assignment
+Head -> UI : approveAssignment()
+Head -> UI : ввод assignmentId
+UI -> Service : approveAssignment(assignmentId)
+Service -> Repo : findById(assignmentId)
+Repo --> Service : Optional<TeachingAssignment>
+alt назначение найдено и PLANNED
+ Service -> Assignment : approve()
+ Assignment --> Service : void (APPROVED)
+ Service --> UI : TeachingAssignment
+ UI --> Head : статус APPROVED
+else отсутствует или неверный статус
+ Service --> UI : IllegalArgumentException / IllegalStateException
+ UI --> Head : сообщение об ошибке
+end
+@enduml

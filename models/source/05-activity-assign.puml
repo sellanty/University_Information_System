@@ -1,0 +1,33 @@
+@startuml
+skinparam defaultFontName "DejaVu Sans"
+skinparam activity {
+ BackgroundColor #EBF5FD
+ BorderColor #2C6195
+ DiamondBackgroundColor #FFF1CF
+}
+title ACTIVITY • UC06 Назначить нагрузку
+start
+:Методист выбирает «Назначить нагрузку»;
+:Система выводит преподавателей и дисциплины;
+:Ввод teacherId, courseId, hours;
+if (Существуют преподаватель и дисциплина?) then (да)
+ if (hours > 0?) then (да)
+  if (Одна кафедра?) then (да)
+   if (Уже есть действующее назначение?) then (нет)
+     :Создать TeachingAssignment;
+     :Присвоить статус PLANNED;
+     :Показать ID и статус;
+   else (да)
+     :Сообщить о дубликате;
+   endif
+  else (нет)
+   :Сообщить о разных кафедрах;
+  endif
+ else (нет)
+  :Сообщить о некорректных часах;
+ endif
+else (нет)
+ :Сообщить об отсутствующей записи;
+endif
+stop
+@enduml

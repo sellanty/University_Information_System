@@ -1,0 +1,42 @@
+@startuml
+skinparam defaultFontName "DejaVu Sans"
+skinparam sequence {
+ ArrowColor #246A9D
+ ParticipantBorderColor #2A6496
+ ParticipantBackgroundColor #EBF4FF
+ LifeLineBorderColor #699AC4
+}
+title SEQUENCE • UC06 Назначить учебную нагрузку
+actor "Методист" as User
+participant "ui:ConsoleUI" as UI
+participant "service:UniversityService" as S
+participant "teachers:TeacherRepository" as T
+participant "courses:CourseRepository" as C
+participant "assignments:AssignmentRepository" as A
+User -> UI : addAssignment()
+UI -> S : listTeachers()
+S -> T : findAll()
+T --> S : List<Teacher>
+S --> UI : List<Teacher>
+UI -> S : listCourses()
+S -> C : findAll()
+C --> S : List<Course>
+S --> UI : List<Course>
+User -> UI : ввод teacherId, courseId, hours
+UI -> S : assignTeacher(teacherId,courseId,hours)
+S -> T : findById(teacherId)
+T --> S : Optional<Teacher>
+S -> C : findById(courseId)
+C --> S : Optional<Course>
+S -> A : findAll()
+A --> S : List<TeachingAssignment>
+alt валидные ID, часы, кафедра; дубликата нет
+ S -> A : create(teacherId,courseId,hours)
+ A --> S : TeachingAssignment (PLANNED)
+ S --> UI : TeachingAssignment
+ UI --> User : ID назначения и статус PLANNED
+else ошибка
+ S --> UI : IllegalArgumentException
+ UI --> User : сообщение об ошибке
+end
+@enduml

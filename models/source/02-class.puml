@@ -1,0 +1,171 @@
+@startuml
+skinparam defaultFontName "DejaVu Sans"
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #F5FAFF
+  BorderColor #2C6598
+  ArrowColor #56789D
+}
+title CLASS • Учебная и научная деятельность: классы и операции
+package "domain" {
+  class Teacher {
+    - id : long
+    - fullName : String
+    - position : String
+    - departmentCode : String
+    + updateProfile(fullName:String, position:String) : void
+    + getId() : long
+    + getFullName() : String
+    + getPosition() : String
+    + getDepartmentCode() : String
+  }
+  class Course {
+    - id : long
+    - code : String
+    - title : String
+    - departmentCode : String
+    + getId() : long
+    + getCode() : String
+    + getTitle() : String
+    + getDepartmentCode() : String
+  }
+  class TeachingAssignment {
+    - id : long
+    - teacherId : long
+    - courseId : long
+    - hours : int
+    - status : AssignmentStatus
+    + approve() : void
+    + complete() : void
+    + cancel() : void
+    + getId() : long
+    + getTeacherId() : long
+    + getCourseId() : long
+    + getHours() : int
+    + getStatus() : AssignmentStatus
+  }
+  enum AssignmentStatus {
+    PLANNED
+    APPROVED
+    COMPLETED
+    CANCELED
+  }
+
+  class ResearchProject {
+    - id : long
+    - code : String
+    - title : String
+    - departmentCode : String
+    - leaderTeacherId : long
+    + getId() : long
+    + getCode() : String
+    + getTitle() : String
+    + getDepartmentCode() : String
+    + getLeaderTeacherId() : long
+  }
+  class ProjectParticipation {
+    - id : long
+    - projectId : long
+    - teacherId : long
+    - role : ParticipationRole
+    + getId() : long
+    + getProjectId() : long
+    + getTeacherId() : long
+    + getRole() : ParticipationRole
+  }
+  enum ParticipationRole {
+    LEADER
+    MEMBER
+  }
+  class ResearchProjectSummary <<record>>
+  class ResearchDepartmentReport <<record>>
+  class TeacherWorkload <<record>>
+  class DepartmentReport <<record>>
+}
+package "repository" {
+  class TeacherRepository {
+    + create(fullName:String, position:String, departmentCode:String) : Teacher
+    + findById(id:long) : Optional<Teacher>
+    + findAll() : List<Teacher>
+  }
+  class CourseRepository {
+    + create(code:String, title:String, departmentCode:String) : Course
+    + findById(id:long) : Optional<Course>
+    + findAll() : List<Course>
+  }
+
+  class ResearchProjectRepository {
+    + create(code:String, title:String, departmentCode:String, leaderTeacherId:long) : ResearchProject
+    + findById(id:long) : Optional<ResearchProject>
+    + findAll() : List<ResearchProject>
+  }
+  class ParticipationRepository {
+    + create(projectId:long, teacherId:long, role:ParticipationRole) : ProjectParticipation
+    + findByProjectId(projectId:long) : List<ProjectParticipation>
+    + findByTeacherId(teacherId:long) : List<ProjectParticipation>
+  }
+  class AssignmentRepository {
+    + create(teacherId:long, courseId:long, hours:int) : TeachingAssignment
+    + findById(id:long) : Optional<TeachingAssignment>
+    + findAll() : List<TeachingAssignment>
+    + findByTeacherId(teacherId:long) : List<TeachingAssignment>
+  }
+}
+package "service" {
+  class UniversityService {
+    + addTeacher(fullName:String, position:String, departmentCode:String) : Teacher
+    + updateTeacher(teacherId:long, fullName:String, position:String) : Teacher
+    + listTeachers() : List<Teacher>
+    + addCourse(code:String, title:String, departmentCode:String) : Course
+    + listCourses() : List<Course>
+    + assignTeacher(teacherId:long, courseId:long, hours:int) : TeachingAssignment
+    + approveAssignment(assignmentId:long) : TeachingAssignment
+    + completeAssignment(assignmentId:long) : TeachingAssignment
+    + cancelAssignment(assignmentId:long) : TeachingAssignment
+    + listAssignments() : List<TeachingAssignment>
+    + getTeacherWorkload(teacherId:long) : List<TeachingAssignment>
+    + getDepartmentReport(departmentCode:String) : DepartmentReport
+    + addResearchProject(code:String, title:String, leaderTeacherId:long) : ResearchProject
+    + addProjectParticipant(projectId:long, teacherId:long) : ProjectParticipation
+    + listResearchProjects() : List<ResearchProject>
+    + getProjectParticipants(projectId:long) : List<ProjectParticipation>
+    + getTeacherResearchProjects(teacherId:long) : List<ResearchProject>
+    + getResearchDepartmentReport(departmentCode:String) : ResearchDepartmentReport
+  }
+}
+package "ui" {
+  class ConsoleUI {
+    + run() : void
+    + addAssignment() : void
+    + approveAssignment() : void
+    + showDepartmentReport() : void
+    + completeOwnAssignment(teacherId:long) : void
+    + addResearchProject() : void
+    + addProjectParticipant() : void
+    + listResearchProjects() : void
+    + showMyResearchProjects(teacherId:long) : void
+    + showResearchReport() : void
+  }
+}
+ConsoleUI --> UniversityService : calls
+UniversityService --> TeacherRepository
+UniversityService --> CourseRepository
+UniversityService --> AssignmentRepository
+UniversityService --> ResearchProjectRepository
+UniversityService --> ParticipationRepository
+TeacherRepository "1" o-- "0..*" Teacher
+CourseRepository "1" o-- "0..*" Course
+AssignmentRepository "1" o-- "0..*" TeachingAssignment
+ResearchProjectRepository "1" o-- "0..*" ResearchProject
+ParticipationRepository "1" o-- "0..*" ProjectParticipation
+ProjectParticipation --> ParticipationRole
+ProjectParticipation ..> Teacher : teacherId
+ProjectParticipation ..> ResearchProject : projectId
+ResearchProject ..> Teacher : leaderTeacherId
+ResearchDepartmentReport --> ResearchProjectSummary : rows
+TeachingAssignment --> AssignmentStatus
+TeachingAssignment ..> Teacher : teacherId
+TeachingAssignment ..> Course : courseId
+DepartmentReport --> TeacherWorkload : rows
+UniversityService ..> DepartmentReport : creates
+@enduml

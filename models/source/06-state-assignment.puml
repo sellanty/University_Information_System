@@ -1,0 +1,20 @@
+@startuml
+skinparam defaultFontName "DejaVu Sans"
+skinparam state {
+ BackgroundColor #EEF6FD
+ BorderColor #2B6399
+ ArrowColor #386B96
+}
+title STATE • Жизненный цикл TeachingAssignment
+[*] --> PLANNED : AssignmentRepository.create()
+PLANNED --> APPROVED : TeachingAssignment.approve()
+APPROVED --> COMPLETED : TeachingAssignment.complete()
+PLANNED --> CANCELED : TeachingAssignment.cancel()
+APPROVED --> CANCELED : TeachingAssignment.cancel()
+COMPLETED --> [*]
+CANCELED --> [*]
+note right of PLANNED : UC06 — создать назначение
+note right of APPROVED : UC08 — согласовать
+note right of COMPLETED : UC09 — отметить выполнение
+note right of CANCELED : UC10 — отменить
+@enduml

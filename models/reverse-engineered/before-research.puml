@@ -1,0 +1,136 @@
+@startuml
+skinparam defaultFontName "DejaVu Sans"
+skinparam classAttributeIconSize 0
+title Java → UML: автоматически восстановленная структура
+class Main {
+  + main(String[] args) : void
+  + runDemo(UniversityService service) : void
+}
+class SeedData {
+  + populate(UniversityService service) : void
+}
+enum AssignmentStatus {
+  PLANNED
+  APPROVED
+  COMPLETED
+  CANCELED
+}
+class Course {
+  - id : long
+  - code : String
+  - title : String
+  - departmentCode : String
+  + getId() : long
+  + getCode() : String
+  + getTitle() : String
+  + getDepartmentCode() : String
+}
+class DepartmentReport <<record>> {
+  - departmentCode : String
+  - rows : List<TeacherWorkload>
+  - totalHours : int
+}
+class Teacher {
+  - id : long
+  - fullName : String
+  - position : String
+  - departmentCode : String
+  + updateProfile(String fullName, String position) : void
+  + getId() : long
+  + getFullName() : String
+  + getPosition() : String
+  + getDepartmentCode() : String
+}
+class TeacherWorkload <<record>> {
+  - teacherId : long
+  - teacherName : String
+  - plannedHours : int
+  - approvedHours : int
+  - completedHours : int
+  - totalHours : int
+}
+class TeachingAssignment {
+  - id : long
+  - teacherId : long
+  - courseId : long
+  - hours : int
+  - status : AssignmentStatus
+  + approve() : void
+  + complete() : void
+  + cancel() : void
+  + getId() : long
+  + getTeacherId() : long
+  + getCourseId() : long
+  + getHours() : int
+  + getStatus() : AssignmentStatus
+}
+class AssignmentRepository {
+  - storage : Map<Long, TeachingAssignment>
+  - nextId : long
+  + create(long teacherId, long courseId, int hours) : TeachingAssignment
+  + findById(long id) : Optional<TeachingAssignment>
+  + findAll() : List<TeachingAssignment>
+  + findByTeacherId(long teacherId) : List<TeachingAssignment>
+}
+class CourseRepository {
+  - storage : Map<Long, Course>
+  - nextId : long
+  + create(String code, String title, String departmentCode) : Course
+  + findById(long id) : Optional<Course>
+  + findAll() : List<Course>
+}
+class TeacherRepository {
+  - storage : Map<Long, Teacher>
+  - nextId : long
+  + create(String fullName, String position, String departmentCode) : Teacher
+  + findById(long id) : Optional<Teacher>
+  + findAll() : List<Teacher>
+}
+class UniversityService {
+  - teacherRepository : TeacherRepository
+  - courseRepository : CourseRepository
+  - assignmentRepository : AssignmentRepository
+  + addTeacher(String fullName, String position, String departmentCode) : Teacher
+  + updateTeacher(long teacherId, String fullName, String position) : Teacher
+  + listTeachers() : List<Teacher>
+  + addCourse(String code, String title, String departmentCode) : Course
+  + listCourses() : List<Course>
+  + assignTeacher(long teacherId, long courseId, int hours) : TeachingAssignment
+  + approveAssignment(long assignmentId) : TeachingAssignment
+  + completeAssignment(long assignmentId) : TeachingAssignment
+  + cancelAssignment(long assignmentId) : TeachingAssignment
+  + listAssignments() : List<TeachingAssignment>
+  + getTeacherWorkload(long teacherId) : List<TeachingAssignment>
+  + getDepartmentReport(String departmentCode) : DepartmentReport
+}
+class ConsoleUI {
+  - service : UniversityService
+  - input : Scanner
+  + run() : void
+  + listTeachers() : void
+  + addTeacher() : void
+  + updateTeacher() : void
+  + listCourses() : void
+  + addCourse() : void
+  + addAssignment() : void
+  + listAssignments() : void
+  + approveAssignment() : void
+  + cancelAssignment() : void
+  + showTeacherWorkload(long teacherId) : void
+  + completeOwnAssignment(long teacherId) : void
+  + showDepartmentReport() : void
+}
+AssignmentRepository ..> TeachingAssignment
+ConsoleUI ..> UniversityService
+CourseRepository ..> Course
+DepartmentReport ..> TeacherWorkload
+TeacherRepository ..> Teacher
+TeachingAssignment ..> AssignmentStatus
+UniversityService ..> AssignmentRepository
+UniversityService ..> Course
+UniversityService ..> CourseRepository
+UniversityService ..> DepartmentReport
+UniversityService ..> Teacher
+UniversityService ..> TeacherRepository
+UniversityService ..> TeachingAssignment
+@enduml
